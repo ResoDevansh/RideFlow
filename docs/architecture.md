@@ -85,3 +85,8 @@ Each transition publishes `trip.state.changed` to Kafka.
 - WebSocket/SSE for real-time trip updates
 - Stripe/Razorpay payment integration
 - Dead letter queues for failed Kafka consumers
+
+## Hardening (in progress)
+
+- **Gateway RBAC** — JWT role checks for rider/driver routes
+- **Resilience4j** — circuit breaker + local fare fallback on pricing calls
