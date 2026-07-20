@@ -1,0 +1,20 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: pricing-service
+
+rideflow:
+  pricing:
+    base-fare: 50.00
+    per-km-rate: 12.00
+    per-minute-rate: 2.00
+    minimum-fare: 80.00
+    surge-multiplier: 1.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

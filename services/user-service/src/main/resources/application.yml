@@ -1,0 +1,29 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: user-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/rideflow
+    username: rideflow
+    password: rideflow
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: user_service
+  flyway:
+    enabled: true
+    schemas: user_service
+    default-schema: user_service
+    create-schemas: true
+    table: flyway_user_history
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

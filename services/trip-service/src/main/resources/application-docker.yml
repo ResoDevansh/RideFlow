@@ -1,0 +1,9 @@
+rideflow:
+  pricing-service:
+    url: http://pricing-service:8087
+
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/rideflow
+  kafka:
+    bootstrap-servers: kafka:29092

@@ -1,0 +1,153 @@
+services:
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.fast
+      args:
+        SERVICE_MODULE: services/auth-service
+    image: rideflow/auth-service
+    ports: ["8084:8084"]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  user-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.fast
+      args:
+        SERVICE_MODULE: services/user-service
+    image: rideflow/user-service
+    ports: ["8085:8085"]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  driver-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.fast
+      args:
+        SERVICE_MODULE: services/driver-service
+    image: rideflow/driver-service
+    ports: ["8086:8086"]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  pricing-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.fast
+      args:
+        SERVICE_MODULE: services/pricing-service
+    image: rideflow/pricing-service
+    ports: ["8087:8087"]
+
+  trip-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.fast
+      args:
+        SERVICE_MODULE: services/trip-service
+    image: rideflow/trip-service
+    ports: ["8081:8081"]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      pricing-service:
+        condition: service_started
+
+  location-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.fast
+      args:
+        SERVICE_MODULE: services/location-service
+    image: rideflow/location-service
+    ports: ["8082:8082"]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  matching-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.fast
+      args:
+        SERVICE_MODULE: services/matching-service
+    image: rideflow/matching-service
+    ports: ["8083:8083"]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.fast
+      args:
+        SERVICE_MODULE: services/payment-service
+    image: rideflow/payment-service
+    ports: ["8088:8088"]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.fast
+      args:
+        SERVICE_MODULE: services/notification-service
+    image: rideflow/notification-service
+    ports: ["8089:8089"]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.fast
+      args:
+        SERVICE_MODULE: services/api-gateway
+    image: rideflow/api-gateway
+    ports: ["8080:8080"]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - auth-service
+      - trip-service
+      - location-service
+      - pricing-service
+      - payment-service
+      - notification-service

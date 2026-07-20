@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rideflow-config
+  namespace: rideflow
+data:
+  SPRING_PROFILES_ACTIVE: "docker"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/rideflow"
+  SPRING_DATASOURCE_USERNAME: "rideflow"
+  SPRING_DATASOURCE_PASSWORD: "rideflow"
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: "kafka:29092"
+  SPRING_DATA_REDIS_HOST: "redis"
+  RIDEFLOW_PRICING_SERVICE_URL: "http://pricing-service:8087"

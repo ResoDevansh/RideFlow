@@ -1,0 +1,12 @@
+# Fast runtime-only image — requires pre-built JAR on host:
+#   .\mvnw.cmd package -DskipTests
+#   docker build --build-arg SERVICE_MODULE=services/trip-service -f Dockerfile.fast -t rideflow/trip-service .
+
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+
+ARG SERVICE_MODULE=services/trip-service
+COPY ${SERVICE_MODULE}/target/*-SNAPSHOT.jar app.jar
+
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-jar", "app.jar"]
