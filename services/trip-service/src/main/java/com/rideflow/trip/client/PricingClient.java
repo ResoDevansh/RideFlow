@@ -20,8 +20,9 @@ public class PricingClient {
 
     private final RestClient restClient;
 
-    public PricingClient(@Value("${rideflow.pricing-service.url}") String pricingServiceUrl) {
-        this.restClient = RestClient.builder().baseUrl(pricingServiceUrl).build();
+    public PricingClient(RestClient.Builder restClientBuilder,
+                         @Value("${rideflow.pricing-service.url}") String pricingServiceUrl) {
+        this.restClient = restClientBuilder.baseUrl(pricingServiceUrl).build();
     }
 
     @CircuitBreaker(name = "pricingService", fallbackMethod = "estimateFareFallback")

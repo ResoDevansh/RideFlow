@@ -181,6 +181,7 @@ REQUESTED → MATCHED → ACCEPTED → ARRIVED → IN_PROGRESS → COMPLETED
 - **Transactional Outbox** — reliable payment events
 - **Resilience4j** — circuit breaker with fallback (trip → pricing)
 - **Prometheus + Grafana** — metrics & dashboards (Micrometer)
+- **OpenTelemetry + Jaeger** — distributed tracing across services
 - **Docker Compose** — local development
 - **Testcontainers** — integration tests
 - **GitHub Actions** — CI/CD
@@ -247,6 +248,20 @@ docker compose -f docker-compose.yml -f docker-compose.services.yml up -d
 
 The dashboard tracks request throughput, p95 latency, 5xx error rate, JVM heap, and
 CPU per service.
+
+### Distributed Tracing (OpenTelemetry + Jaeger)
+
+Every service is instrumented with **Micrometer Tracing** (OpenTelemetry bridge) and
+exports spans via **OTLP** to **Jaeger**. Trace context (W3C `traceparent`) propagates
+automatically across the gateway and inter-service HTTP calls, so a single request is
+stitched into one end-to-end trace.
+
+- **Jaeger UI** → http://localhost:16686
+
+Example: a `POST /api/trips` request produces one trace spanning
+**api-gateway → trip-service → pricing-service**:
+
+![Jaeger distributed trace](docs/images/tracing-jaeger.png)
 
 ---
 

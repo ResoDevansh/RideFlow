@@ -9,6 +9,7 @@ services:
     ports: ["8084:8084"]
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
@@ -25,6 +26,7 @@ services:
     ports: ["8085:8085"]
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
@@ -39,6 +41,7 @@ services:
     ports: ["8086:8086"]
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
@@ -51,6 +54,8 @@ services:
         SERVICE_MODULE: services/pricing-service
     image: rideflow/pricing-service
     ports: ["8087:8087"]
+    environment:
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
 
   trip-service:
     build:
@@ -62,6 +67,7 @@ services:
     ports: ["8081:8081"]
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
@@ -80,6 +86,7 @@ services:
     ports: ["8082:8082"]
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       redis:
         condition: service_healthy
@@ -96,6 +103,7 @@ services:
     ports: ["8083:8083"]
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       redis:
         condition: service_healthy
@@ -112,6 +120,7 @@ services:
     ports: ["8088:8088"]
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
@@ -128,6 +137,7 @@ services:
     ports: ["8089:8089"]
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
@@ -144,6 +154,7 @@ services:
     ports: ["8080:8080"]
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       - auth-service
       - trip-service
