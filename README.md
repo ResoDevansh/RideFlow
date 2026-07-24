@@ -2,6 +2,15 @@
 
 Distributed ride-hailing platform built with Spring Boot microservices, Kafka, Redis, PostgreSQL, Docker, and Kubernetes.
 
+## Demo
+
+End-to-end ride flow — rider requests, driver matches and progresses the trip, live status
+and payment update in real time — plus the aggregated Swagger UI and a distributed trace.
+
+![RideFlow demo](docs/images/demo.gif)
+
+> Recording instructions: [`docs/DEMO.md`](docs/DEMO.md).
+
 ## Screenshots
 
 |  |  |
