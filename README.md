@@ -182,6 +182,7 @@ REQUESTED → MATCHED → ACCEPTED → ARRIVED → IN_PROGRESS → COMPLETED
 - **Resilience4j** — circuit breaker with fallback (trip → pricing)
 - **Prometheus + Grafana** — metrics & dashboards (Micrometer)
 - **OpenTelemetry + Jaeger** — distributed tracing across services
+- **springdoc / OpenAPI 3** — auto-generated API docs, aggregated in a single Swagger UI at the gateway
 - **Docker Compose** — local development
 - **Testcontainers** — integration tests
 - **GitHub Actions** — CI/CD
@@ -262,6 +263,24 @@ Example: a `POST /api/trips` request produces one trace spanning
 **api-gateway → trip-service → pricing-service**:
 
 ![Jaeger distributed trace](docs/images/tracing-jaeger.png)
+
+---
+
+## API Documentation (Swagger / OpenAPI)
+
+Every REST service ships an auto-generated **OpenAPI 3** spec (via **springdoc**), and the
+**API Gateway aggregates all of them into a single Swagger UI**. Pick any service from the
+top-right dropdown to explore and try its endpoints — no need to hop between ports.
+
+- **Aggregated Swagger UI** → http://localhost:8080/swagger-ui.html
+- Per-service raw spec through the gateway → `http://localhost:8080/api-docs/{service}`
+  (e.g. `/api-docs/trip-service`)
+- Each service also serves its own UI directly, e.g. trip-service →
+  http://localhost:8081/swagger-ui.html
+
+Swagger UI paths are whitelisted in the gateway's JWT filter, so docs are browsable without a token.
+
+![Aggregated Swagger UI](docs/images/swagger-ui.png)
 
 ---
 
