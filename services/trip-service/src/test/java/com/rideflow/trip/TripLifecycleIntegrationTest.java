@@ -5,6 +5,7 @@ import com.rideflow.common.event.DriverMatchedEvent;
 import com.rideflow.trip.client.PricingClient;
 import com.rideflow.trip.dto.CreateTripRequest;
 import com.rideflow.trip.dto.TripResponse;
+import com.rideflow.trip.service.ActiveTripExistsException;
 import com.rideflow.trip.service.TripService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.Mockito.when;
 
@@ -102,5 +104,26 @@ class TripLifecycleIntegrationTest {
 
         TripResponse cancelled = tripService.cancelTrip(created.id(), riderId);
         assertThat(cancelled.status()).isEqualTo(TripStatus.CANCELLED);
+    }
+
+    @Test
+    void createTrip_rejectsSecondActiveTripForSameRider() {
+        UUID riderId = UUID.randomUUID();
+
+        when(pricingClient.estimateFare(anyDouble(), anyDouble(), anyDouble(), anyDouble()))
+                .thenReturn(new BigDecimal("120.00"));
+
+        TripResponse first = tripService.createTrip(
+                new CreateTripRequest(riderId, 12.97, 77.59, 12.93, 77.62));
+
+        assertThatThrownBy(() -> tripService.createTrip(
+                new CreateTripRequest(riderId, 12.97, 77.59, 12.93, 77.62)))
+                .isInstanceOf(ActiveTripExistsException.class);
+
+        // After cancelling the active one, a new request should succeed.
+        tripService.cancelTrip(first.id(), riderId);
+        TripResponse second = tripService.createTrip(
+                new CreateTripRequest(riderId, 12.97, 77.59, 12.93, 77.62));
+        assertThat(second.status()).isEqualTo(TripStatus.REQUESTED);
     }
 }

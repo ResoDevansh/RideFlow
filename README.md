@@ -130,6 +130,22 @@ REQUESTED → MATCHED → ACCEPTED → ARRIVED → IN_PROGRESS → COMPLETED
 
 ---
 
+## Frontend (web UI)
+
+React + Vite app in `web/`, proxied to the API gateway:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 — with the backend stack running on `:8080`.
+
+Flows: landing → register/login as rider or driver → request ride / go online → full trip lifecycle.
+
+---
+
 ## Docker (full stack)
 
 Start infrastructure + all 10 microservices in containers:

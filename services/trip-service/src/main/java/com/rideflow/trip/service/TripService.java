@@ -38,6 +38,11 @@ public class TripService {
             TripStatus.IN_PROGRESS, EnumSet.of(TripStatus.COMPLETED, TripStatus.CANCELLED)
     );
 
+    private static final Set<TripStatus> ACTIVE_STATUSES = EnumSet.of(
+            TripStatus.REQUESTED, TripStatus.MATCHED, TripStatus.ACCEPTED,
+            TripStatus.ARRIVED, TripStatus.IN_PROGRESS
+    );
+
     private final TripRepository tripRepository;
     private final TripEventRepository tripEventRepository;
     private final KafkaTemplate<String, Object> kafkaTemplate;
@@ -55,6 +60,11 @@ public class TripService {
 
     @Transactional
     public TripResponse createTrip(CreateTripRequest request) {
+        tripRepository.findFirstByRiderIdAndStatusInOrderByCreatedAtDesc(request.riderId(), ACTIVE_STATUSES)
+                .ifPresent(active -> {
+                    throw new ActiveTripExistsException(active.getId());
+                });
+
         BigDecimal estimatedFare = pricingClient.estimateFare(
                 request.pickupLat(), request.pickupLng(),
                 request.dropoffLat(), request.dropoffLng());

@@ -2,6 +2,6 @@ package com.rideflow.auth.service;
 
 public class AccountDisabledException extends RuntimeException {
     public AccountDisabledException() {
-        super("Account is disabled");
+        super("Your account has been disabled. Please contact support.");
     }
 }

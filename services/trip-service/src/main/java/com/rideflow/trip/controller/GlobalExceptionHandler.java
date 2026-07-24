@@ -1,5 +1,6 @@
 package com.rideflow.trip.controller;
 
+import com.rideflow.trip.service.ActiveTripExistsException;
 import com.rideflow.trip.service.InvalidTripStateException;
 import com.rideflow.trip.service.TripNotFoundException;
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidTripStateException.class)
     public ProblemDetail handleInvalidState(InvalidTripStateException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(ActiveTripExistsException.class)
+    public ProblemDetail handleActiveTripExists(ActiveTripExistsException ex) {
+        ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        detail.setProperty("activeTripId", ex.getActiveTripId());
+        return detail;
     }
 
     @ExceptionHandler(TripNotFoundException.class)
