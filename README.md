@@ -2,13 +2,69 @@
 
 Distributed ride-hailing platform built with Spring Boot microservices, Kafka, Redis, PostgreSQL, Docker, and Kubernetes.
 
+## Screenshots
+
+|  |  |
+|---|---|
+| **Landing** | **Sign up / Sign in** |
+| ![Landing page](docs/images/landing.png) | ![Auth page](docs/images/auth.png) |
+| **Rider dashboard** — live fare estimate & trip tracking | **Driver dashboard** — go online & progress trips |
+| ![Rider dashboard](docs/images/rider-dashboard.png) | ![Driver dashboard](docs/images/driver-dashboard.png) |
+
 ## Architecture
 
+```mermaid
+flowchart TB
+    subgraph client[Client]
+        WEB[React + Vite Web App]
+    end
+
+    WEB -->|HTTPS / JWT| GW[API Gateway<br/>Spring Cloud Gateway + RBAC]
+
+    subgraph svc[Microservices]
+        AUTH[auth-service]
+        USER[user-service]
+        DRIVER[driver-service]
+        TRIP[trip-service]
+        LOC[location-service]
+        MATCH[matching-service]
+        PRICE[pricing-service]
+        PAY[payment-service]
+        NOTIF[notification-service]
+    end
+
+    GW --> AUTH & USER & DRIVER & TRIP & LOC & PRICE & PAY & NOTIF
+
+    TRIP -. circuit breaker .-> PRICE
+
+    subgraph infra[Infrastructure]
+        KAFKA[(Apache Kafka)]
+        REDIS[(Redis GEO)]
+        PG[(PostgreSQL<br/>schema per service)]
+    end
+
+    TRIP -->|ride.requested| KAFKA
+    KAFKA -->|ride.requested| MATCH
+    MATCH -->|driver.matched| KAFKA
+    KAFKA -->|driver.matched| TRIP & NOTIF
+    TRIP -->|trip.state.changed| KAFKA
+    KAFKA -->|trip.state.changed| PAY & NOTIF & LOC
+    PAY -->|payment.completed| KAFKA
+    KAFKA -->|payment.completed| NOTIF
+
+    LOC <--> REDIS
+    MATCH <--> REDIS
+    AUTH & USER & DRIVER & TRIP & PAY & NOTIF <--> PG
+
+    subgraph obs[Observability]
+        PROM[Prometheus]
+        GRAF[Grafana]
+    end
+    PROM -.scrape /actuator/prometheus.-> svc
+    GRAF --> PROM
 ```
-Client → API Gateway (JWT) → Microservices
-                                  ↓
-                        Kafka + Redis + PostgreSQL
-```
+
+**High level:** a React SPA talks to a single **API Gateway** that verifies JWTs and enforces role-based access, then routes to 10 stateless Spring Boot services. Services communicate synchronously via REST and asynchronously via **Kafka** events. **Redis** backs real-time geo-matching; **PostgreSQL** (schema-per-service) is the source of truth. **Prometheus + Grafana** provide metrics and dashboards.
 
 ## Services
 
@@ -123,10 +179,13 @@ REQUESTED → MATCHED → ACCEPTED → ARRIVED → IN_PROGRESS → COMPLETED
 - **Apache Kafka** — event-driven communication
 - **JWT** — stateless authentication
 - **Transactional Outbox** — reliable payment events
+- **Resilience4j** — circuit breaker with fallback (trip → pricing)
+- **Prometheus + Grafana** — metrics & dashboards (Micrometer)
 - **Docker Compose** — local development
 - **Testcontainers** — integration tests
 - **GitHub Actions** — CI/CD
 - **Kubernetes** — cluster deployment
+- **React + Vite + TypeScript** — web frontend
 
 ---
 
@@ -170,6 +229,24 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for details.
 ```bash
 .\scripts\e2e-gateway.ps1
 ```
+
+---
+
+## Observability (Prometheus + Grafana)
+
+Every service exposes Micrometer metrics at `/actuator/prometheus`. The Docker stack
+includes Prometheus (scrapes all 10 services every 10s) and Grafana with a
+pre-provisioned dashboard.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.services.yml up -d
+```
+
+- **Prometheus** → http://localhost:9090 (try `up{job="rideflow-services"}`)
+- **Grafana** → http://localhost:3000 (admin / admin) → dashboard **RideFlow Platform Overview**
+
+The dashboard tracks request throughput, p95 latency, 5xx error rate, JVM heap, and
+CPU per service.
 
 ---
 
